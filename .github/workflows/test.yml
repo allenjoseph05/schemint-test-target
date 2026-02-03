@@ -1,0 +1,21 @@
+name: Test Schemint
+on:
+  pull_request:
+    types: [opened, synchronize]
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Schemint
+        run: |
+          curl -X POST "${{ secrets.SCHEMINT_URL }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "project_id": "github:${{ github.repository }}",
+              "event_type": "pull_request",
+              "ref": "${{ github.event.pull_request.head.sha }}",
+              "base_ref": "${{ github.event.pull_request.base.sha }}",
+              "provider": "github",
+              "provider_token": "${{ secrets.SCHEMINT_PAT }}",
+              "pr_number": ${{ github.event.pull_request.number }}
+            }'
